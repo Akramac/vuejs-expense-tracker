@@ -1,26 +1,76 @@
 <template>
-  <img alt="Vue logo" src="./assets/logo.png">
-  <HelloWorld msg="Welcome to Your Vue.js App"/>
+  <Header />
+  <div class="container">
+    <Balance :total="+total"/>
+    <IncomeExpense :income="+income" :expenses="+expenses"/>
+    <TransactionList :transactions="transactions"  @transactionDeleted="handleTransactionDeleted"/>
+    <AddTransaction @transactionSubmitted="handleTransactionSubmitted" />
+  </div>
 </template>
 
-<script>
-import HelloWorld from './components/HelloWorld.vue'
-
-export default {
+<script setup>
+import Header from './components/Header.vue'
+import Balance from './components/Balance.vue'
+import IncomeExpense from './components/IncomeExpenses.vue'
+import TransactionList from './components/TransactionList.vue'
+import AddTransaction from './components/AddTransaction.vue'
+import {ref , computed} from 'vue';
+/* export default {
   name: 'App',
   components: {
-    HelloWorld
+    Header,
+    Balance,
+    IncomeExpense,
+    TransactionList,
+    AddTransaction,
   }
+}*/
+const transactions = ref([
+  {id: 1 , text: 'Flower',amount : -19.99},
+  {id: 2 , text: 'Salary',amount : 299.99},
+  {id: 3 , text: 'Books',amount : -12},
+  {id: 4 , text: 'Camera',amount : 150},
+]);
+const total= computed(()=>{
+  return transactions.value.reduce((acc,transaction)=>{
+      return acc+ transaction.amount;
+
+  },0)
+})
+const income= computed(()=>{
+  return transactions.value
+      .filter((transaction)=>transaction.amount > 0).reduce((acc,transaction)=>{
+    return acc+ transaction.amount;
+
+  },0).toFixed(2)
+})
+
+const expenses= computed(()=>{
+  return transactions.value
+      .filter((transaction)=>transaction.amount < 0).reduce((acc,transaction)=>{
+        return acc+ transaction.amount;
+
+      },0).toFixed(2)
+})
+
+const handleTransactionSubmitted=(transactionData)=>{
+  transactions.value.push({
+    id:generateUniqueId(),
+    text:transactionData.text,
+    amount:transactionData.amount
+  })
+
+}
+
+const generateUniqueId=()=>{
+  return Math.floor(Date.now() + Math.random() * 10000)
+}
+
+const handleTransactionDeleted=(id)=>{
+  transactions.value= transactions.value.filter((transaction)=>transaction.id !== id)
 }
 </script>
 
 <style>
-#app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
-  margin-top: 60px;
-}
+
 </style>
